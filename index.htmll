@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontak Push - Sistem Pengiriman WhatsApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #25D366;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .card {
+            background-color: #f9fafc;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #25D366;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        
+        .card h2 {
+            color: #128C7E;
+            margin-bottom: 15px;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h2 i {
+            margin-right: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: #25D366;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.2);
+        }
+        
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .checkbox-group input {
+            width: auto;
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(37, 211, 102, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            box-shadow: 0 4px 10px rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background-color: #cce7ff;
+            color: #004085;
+            border: 1px solid #b3d7ff;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            margin: 0 5px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #25D366;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .group-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .group-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: #f0f8f0;
+            border-radius: 8px;
+            border: 1px solid #e0f0e0;
+        }
+        
+        .group-item input {
+            width: auto;
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .group-name {
+            font-weight: 600;
+            color: #128C7E;
+            font-size: 16px;
+        }
+        
+        .group-link {
+            margin-left: auto;
+            color: #25D366;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #25D366;
+            transition: all 0.3s;
+        }
+        
+        .group-link:hover {
+            background: #25D366;
+            color: white;
+        }
+        
+        .sender-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 20px;
+            background-color: #f0f8f0;
+            border-radius: 10px;
+            border: 1px solid #e0f0e0;
+        }
+        
+        .sender-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .log-container {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .log-entry {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            font-size: 14px;
+            border-left: 4px solid #25D366;
+            background: white;
+        }
+        
+        .log-entry.error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">📱</div>
+            <h1>Kontak Push - WhatsApp</h1>
+            <p>Sistem Pengiriman Pesan Otomatis dengan Fitur Anti-Blokir</p>
+        </header>
+        
+        <div class="content">
+            <div class="card">
+                <h2><i>👤</i> Informasi Pengirim</h2>
+                <div class="sender-info">
+                    <div class="sender-avatar">WA</div>
+                    <div class="sender-details">
+                        <div class="sender-name">Admin WhatsApp</div>
+                        <div class="sender-number">+6283862722713</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i>📋</i> Pilih Grup Tujuan</h2>
+                <div class="group-list">
+                    <div class="group-item">
+                        <input type="checkbox" id="group1" checked>
+                        <label for="group1" class="group-name">Grup Bisnis A</label>
+                        <a href="https://chat.whatsapp.com/LLoXlCpRkLT6Ntiht2Hw8D" target="_blank" class="group-link">Buka Grup</a>
+                    </div>
+                    <div class="group-item">
+                        <input type="checkbox" id="group2" checked>
+                        <label for="group2" class="group-name">Grup Komunitas B</label>
+                        <a href="https://chat.whatsapp.com/EX9cfLfOtLFFWz5Rq5pSeL" target="_blank" class="group-link">Buka Grup</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i>⚙️</i> Konfigurasi Pesan</h2>
+                <div class="form-group">
+                    <label for="message">Pesan yang Akan Dikirim</label>
+                    <textarea id="message" placeholder="Tulis pesan yang ingin dikirim ke grup...">Halo semuanya! Saya ingin berbagi informasi penting dengan Anda. Terima kasih!</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="interval">Interval Pengiriman (detik)</label>
+                    <input type="number" id="interval" value="60" min="30" max="300">
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i>🛡️</i> Fitur Keamanan</h2>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="randomDelay" checked>
+                    <label for="randomDelay">Tambah jeda acak antara pengiriman (30-90 detik)</label>
+                </div>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="messageVariation" checked>
+                    <label for="messageVariation">Variasi pesan otomatis</label>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn" id="startBtn">🚀 Mulai Pengiriman</button>
+                <button class="btn btn-secondary" id="pauseBtn" disabled>⏸️ Jeda</button>
+                <button class="btn btn-danger" id="stopBtn" disabled>⏹️ Hentikan</button>
+            </div>
+            
+            <div class="status info" id="statusMessage">
+                💡 Sistem siap! Pastikan WhatsApp Web sudah terbuka di browser.
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="sentCount">0</div>
+                    <div class="stat-label">Pesan Terkirim</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="successRate">0%</div>
+                    <div class="stat-label">Berhasil</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="failedCount">0</div>
+                    <div class="stat-label">Gagal</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i>📝</i> Log Aktivitas</h2>
+                <div class="log-container" id="logContainer">
+                    <div class="log-entry">Sistem siap - Menunggu perintah...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class WhatsAppSender {
+            constructor() {
+                this.isRunning = false;
+                this.intervalId = null;
+                this.sentCount = 0;
+                this.failedCount = 0;
+                this.successCount = 0;
+                
+                this.initializeElements();
+                this.attachEventListeners();
+            }
+            
+            initializeElements() {
+                this.startBtn = document.getElementById('startBtn');
+                this.pauseBtn = document.getElementById('pauseBtn');
+                this.stopBtn = document.getElementById('stopBtn');
+                this.statusMessage = document.getElementById('statusMessage');
+                this.sentCountEl = document.getElementById('sentCount');
+                this.successRateEl = document.getElementById('successRate');
+                this.failedCountEl = document.getElementById('failedCount');
+                this.progressBar = document.getElementById('progressBar');
+                this.logContainer = document.getElementById('logContainer');
+            }
+            
+            attachEventListeners() {
+                this.startBtn.addEventListener('click', () => this.startSending());
+                this.pauseBtn.addEventListener('click', () => this.pauseSending());
+                this.stopBtn.addEventListener('click', () => this.stopSending());
+            }
+            
+            startSending() {
+                if (!this.validateForm()) return;
+                
+                this.isRunning = true;
+                this.updateUI('running');
+                this.addLog('🚀 Memulai pengiriman pesan...');
+                
+                const groups = this.getSelectedGroups();
+                const message = document.getElementById('message').value;
+                const baseInterval = parseInt(document.getElementById('interval').value) * 1000;
+                
+                let groupIndex = 0;
+                
+                const sendToNextGroup = () => {
+                    if (!this.isRunning) return;
+                    
+                    if (groupIndex >= groups.length) {
+                        groupIndex = 0;
+                    }
+                    
+                    const group = groups[groupIndex];
+                    this.sendMessageToGroup(group, message);
+                    groupIndex++;
+                    
+                    if (this.isRunning) {
+                        const randomDelay = document.getElementById('randomDelay').checked 
+                            ? Math.random() * 60000 + 30000 // 30-90 detik
+                            : 0;
+                        
+                        const nextInterval = baseInterval + randomDelay;
+                        this.intervalId = setTimeout(sendToNextGroup, nextInterval);
+                    }
+                };
+                
+                sendToNextGroup();
+            }
+            
+            sendMessageToGroup(group, originalMessage) {
+                try {
+                    // Variasi pesan jika diaktifkan
+                    let message = originalMessage;
+                    if (document.getElementById('messageVariation').checked) {
+                        message = this.variateMessage(originalMessage);
+                    }
+                    
+                    // Encode message untuk URL
+                    const encodedMessage = encodeURIComponent(message);
+                    
+                    // Buat URL WhatsApp
+                    const whatsappUrl = `https://web.whatsapp.com/send?text=${encodedMessage}`;
+                    
+                    // Coba buka tab baru untuk mengirim pesan
+                    const newWindow = window.open(whatsappUrl, '_blank');
+                    
+                    if (newWindow) {
+                        this.sentCount++;
+                        this.successCount++;
+                        this.updateStats();
+                        this.addLog(`✅ Berhasil mengirim ke ${group.name}`);
+                        this.showStatus(`Pesan terkirim ke ${group.name}`, 'success');
+                        
+                        // Tutup window setelah beberapa detik
+                        setTimeout(() => {
+                            if (newWindow && !newWindow.closed) {
+                                newWindow.close();
+                            }
+                        }, 5000);
+                    } else {
+                        throw new Error('Popup diblokir oleh browser');
+                    }
+                    
+                } catch (error) {
+                    this.failedCount++;
+                    this.updateStats();
+                    this.addLog(`❌ Gagal mengirim ke ${group.name}: ${error.message}`, 'error');
+                    this.showStatus(`Gagal mengirim ke ${group.name}`, 'error');
+                }
+            }
+            
+            variateMessage(message) {
+                const variations = [
+                    message + ' 🙏',
+                    message + ' 👍',
+                    message + ' 😊',
+                    message.replace(/Halo/g, 'Hai'),
+                    message.replace(/semuanya/g, 'teman-teman')
+                ];
+                
+                return variations[Math.floor(Math.random() * variations.length)];
+            }
+            
+            pauseSending() {
+                this.isRunning = false;
+                if (this.intervalId) {
+                    clearTimeout(this.intervalId);
+                }
+                this.updateUI('paused');
+                this.addLog('⏸️ Pengiriman dijeda');
+                this.showStatus('Pengiriman dijeda', 'info');
+            }
+            
+            stopSending() {
+                this.isRunning = false;
+                if (this.intervalId) {
+                    clearTimeout(this.intervalId);
+                }
+                this.updateUI('stopped');
+                this.addLog('⏹️ Pengiriman dihentikan');
+                this.showStatus('Pengiriman dihentikan', 'info');
+            }
+            
+            validateForm() {
+                const groups = this.getSelectedGroups();
+                const mess
